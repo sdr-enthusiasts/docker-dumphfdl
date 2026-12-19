@@ -24,7 +24,10 @@ fi
 # Start our stats loop
 while true; do
   # capture 5 mins of flows
-  timeout --foreground 300s socat -u TCP:127.0.0.1:15556 CREATE:/run/hfdl/hfdl.past5min.json
+  # -d0: timeout ends socat with SIGTERM every time, which socat 1.8 logs as a
+  # warning ("W exiting on signal 15"). Errors (e.g. a refused connection) are
+  # still logged.
+  timeout --foreground 300s socat -d0 -u TCP:127.0.0.1:15556 CREATE:/run/hfdl/hfdl.past5min.json
 
   # if the port isn't reachable, this file isn't created, either container is shutting down or hfdl_server isn't reachable
   # in both cases let's exit, if this should still be running it will be restarted
